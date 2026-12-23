@@ -12,11 +12,13 @@
 
 Aphasia makes it hard to find, say or put words together. Recovery takes a lot of practice, but time with a speech and language therapist is limited. RehabMind fills the gap between sessions with short, calm picture exercises. Patients answer by speaking, typing or tapping. The app scores each answer and personalises the next exercise, always inside limits set by the patient's clinician.
 
-> **Research prototype.** It isn't a diagnostic tool and hasn't been clinically validated. It runs on seeded test accounts only, and no patient has used it. The clinician is always the authority.
+> **Research prototype.** It isn't a diagnostic tool and hasn't been clinically validated. It runs on made-up data only, and no patient has used it. The clinician is always the authority.
 
 ## Live demo
 
-**[rehabmind.vercel.app](https://rehabmind.vercel.app)** runs the whole application on free hosting: the frontend on Vercel, the backend on Render, the database on Neon. Accounts are created by an admin, so there is no public sign-up; demo logins are available from the author.
+**[rehabmind.vercel.app](https://rehabmind.vercel.app)** opens straight into the app: no account, no sign-in. You are Alex, a patient practising at home, and the **Patient | Clinician** tabs at the top switch to Alex's clinician. Answer a picture on one side and it shows up on the other; change the plan there and Alex's next practice follows it. Every visitor gets a private copy with four weeks of made-up practice.
+
+It runs on free hosting: the frontend on Vercel, the backend on Render.
 
 Two things differ from the self-hosted version described below:
 
@@ -27,9 +29,9 @@ How it is set up: [deployment](docs/deployment.md#free-hosted-demo-no-server-no-
 
 ## Screenshots
 
-| Sign in | Patient home |
+| Patient home | Patient sign-in (with accounts) |
 |---|---|
-| ![Sign in](docs/images/login.png) | ![Patient home](docs/images/patient-home.png) |
+| ![Patient home](docs/images/patient-home.png) | ![Sign in](docs/images/login.png) |
 
 | A picture exercise with hints | Talk board |
 |---|---|
@@ -145,7 +147,7 @@ flowchart LR
 | Data | PostgreSQL 18, Redis 8, MinIO |
 | AI | Ollama with Qwen2.5 3B, faster-whisper (self-hosted); Groq (hosted demo) |
 | Testing | pytest, Hypothesis, Vitest, Playwright, axe-core |
-| Ops | Docker Compose, Caddy, GitHub Actions; Vercel, Render and Neon for the hosted demo |
+| Ops | Docker Compose, Caddy, GitHub Actions; Vercel and Render for the hosted demo |
 
 ## Getting started
 
@@ -180,7 +182,9 @@ cd backend && uv run python -m app.workers.main
 cd frontend && npm run dev
 ```
 
-**3. Open http://localhost:3000** and sign in as `patient@`, `clinician@`, `carer@` or `admin@recovery.local`. The password is `SEED_DEV_PASSWORD` from your `.env`.
+**3. Open http://localhost:3000.** With `OPEN_DEMO=true` in `.env` (the default in `.env.example`) you go straight in, as on the live demo.
+
+For accounts, and the family and admin areas, set `OPEN_DEMO=false` and restart the API. Then sign in as `patient@`, `clinician@`, `carer@` or `admin@recovery.local`; the password is `SEED_DEV_PASSWORD` from your `.env`. Never turn the open demo on where there are real patients.
 
 ### Turn on the real AI
 

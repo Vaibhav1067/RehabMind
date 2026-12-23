@@ -2,13 +2,17 @@ import os
 
 # Must be set before any app import: tests use an isolated database and Redis DB.
 os.environ["APP_ENV"] = "test"
-os.environ["POSTGRES_DB"] = "rehabmind_test"
-os.environ["REDIS_URL"] = "redis://127.0.0.1:6379/15"
+# TEST_SHARD=b (or c) runs beside another test process, on rehabmind_test_b and its own Redis DB
+# (every test empties its database, so two processes must never share one).
+_shard = os.environ.get("TEST_SHARD", "")
+os.environ["POSTGRES_DB"] = f"rehabmind_test_{_shard}" if _shard else "rehabmind_test"
+os.environ["REDIS_URL"] = f"redis://127.0.0.1:6379/{15 - ' bc'.index(_shard or ' ')}"
 # Faulty AI outputs on: every test also proves validation and fallback hold.
 os.environ["AI_PROVIDER"] = "fake"
 os.environ["AI_FAKE_FAULT_RATE"] = "0.3"
 # Local .env may enable the demo view; tests start from the safe default.
 os.environ["AI_DEMO_VIEW"] = "false"
+os.environ["OPEN_DEMO"] = "false"
 
 from collections.abc import AsyncIterator  # noqa: E402
 from pathlib import Path  # noqa: E402

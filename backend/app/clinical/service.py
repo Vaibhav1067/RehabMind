@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
@@ -61,9 +62,15 @@ async def latest_constraints(db: AsyncSession, patient_id: uuid.UUID) -> Constra
 
 
 async def create_version(
-    db: AsyncSession, patient_id: uuid.UUID, data: ConstraintSetIn, author_user_id: uuid.UUID
+    db: AsyncSession,
+    patient_id: uuid.UUID,
+    data: ConstraintSetIn,
+    author_user_id: uuid.UUID,
+    *,
+    created_at: datetime | None = None,
 ) -> ConstraintSet:
-    """Append a new immutable version. Takes effect for the very next exercise issued."""
+    """Append a new immutable version. Takes effect for the very next exercise issued.
+    `created_at` (default: now) is for made-up history only, as in the open demo."""
     current = await db.scalar(
         select(func.max(ConstraintSet.version)).where(ConstraintSet.patient_id == patient_id)
     )
@@ -71,6 +78,7 @@ async def create_version(
         patient_id=patient_id,
         version=(current or 0) + 1,
         created_by_user_id=author_user_id,
+        created_at=created_at,
         **{
             **data.model_dump(),
             "allowed_exercise_types": [t.value for t in data.allowed_exercise_types],

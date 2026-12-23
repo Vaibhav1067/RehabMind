@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { BrandMark } from "@/components/BrandMark";
 import { Alert } from "@/components/ui/Alert";
 import { ROLE_HOME } from "@/lib/api/schemas";
-import { getCurrentUser } from "@/lib/api/server";
+import { getCurrentUser, isDemoOpen } from "@/lib/api/server";
 import { cn } from "@/lib/utils";
 
 import { LoginForm } from "./LoginForm";
@@ -19,6 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const expired = (await searchParams).expired === "1";
   const me = await getCurrentUser();
   if (me) redirect(ROLE_HOME[me.role]);
+  if (await isDemoOpen()) redirect("/start");
 
   return (
     <main id="main" className="flex min-h-dvh flex-col overflow-x-hidden bg-canvas text-ink">

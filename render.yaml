@@ -10,12 +10,9 @@ services:
     dockerContext: .
     healthCheckPath: /api/health/live
     envVars:
-      - key: POSTGRES_HOST
-        sync: false
-      - key: POSTGRES_MIGRATOR_PASSWORD
-        sync: false
-      - key: POSTGRES_APP_PASSWORD
-        sync: false
+      # Open demo: no sign-in, database inside the container (deploy/render/start.sh).
+      - key: OPEN_DEMO
+        value: "true"
       - key: GROQ_API_KEY
         sync: false
       - key: FRONTEND_ORIGINS

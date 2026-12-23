@@ -8,6 +8,11 @@
 - **Expiry:** 30 min idle, 12 h absolute. Checked in code on every request, mirrored by Redis TTL.
 - **Revocation:** logout (one session), logout-all (every device). Deactivated users or
   role changes invalidate sessions on the next request.
+- **Open demo** (`OPEN_DEMO`, off by default): `POST /demo` gives a visitor a session without
+  signing in, for two new accounts of their own: a patient and that patient's clinician. The
+  usual access rules then apply, so a visitor reaches that one patient and nothing else. The
+  accounts have no password, and new visitors are limited per address and in total. Never
+  enable it where there are real patients.
 - **Session fixation:** any presented session is revoked at login; a fresh token is issued.
 - **Passwords:** Argon2id, transparent rehash on parameter change. Unknown accounts are
   verified against a dummy hash so timing does not reveal account existence; error text is identical.

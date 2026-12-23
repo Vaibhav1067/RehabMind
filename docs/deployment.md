@@ -38,21 +38,33 @@ download of `qwen2.5:3b` (~2 GB). Allow 8 GB RAM or more with the model loaded.
 ## Free hosted demo (no server, no card)
 
 For a public demo without a server: the frontend on Vercel, the backend on Render's free
-instance (512 MB), Postgres on Neon. The language model and speech recognition do not fit
-in 512 MB, so this variant uses Groq's hosted API for both: **recordings and prompts leave
-the server**, unlike the self-hosted stack. Demo data only.
+instance (512 MB). The language model and speech recognition do not fit in 512 MB, so this
+variant uses Groq's hosted API for both: **recordings and prompts leave the server**, unlike
+the self-hosted stack. Demo data only.
 
-1. Neon: create a project, then `cd backend && uv run python -m app.scripts.setup_external_db`
-   (creates the roles and database, writes the three `POSTGRES_*` values to `.env.space`).
-2. Render: new web service from this repository using `render.yaml` (Docker,
-   `deploy/render/Dockerfile`, free plan). Set `POSTGRES_HOST`, `POSTGRES_MIGRATOR_PASSWORD`,
-   `POSTGRES_APP_PASSWORD`, `GROQ_API_KEY` and `FRONTEND_ORIGINS` (a JSON list holding the
-   Vercel address). The container runs the API, the worker and Redis; migrations run on boot.
-3. Vercel: project with root directory `frontend` and `BACKEND_URL` set to the Render address.
+It is an **open demo** (`OPEN_DEMO=true`): no sign-in. Each visitor gets their own patient
+(Alex) with four weeks of made-up practice, and that patient's clinician, in one session; the
+header switches between the two sides. Visitors cannot see each other. Their data lives in a
+Postgres inside the container, is deleted about 13 hours after they arrive, and is gone after
+any restart.
 
-Limits: the backend sleeps after 15 idle minutes and takes about a minute to wake; sessions
-and queued audio do not survive a restart; no shell, so create the first accounts by running
-`app.scripts.create_user` from a machine that can reach the database.
+1. Render: new web service from this repository using `render.yaml` (Docker,
+   `deploy/render/Dockerfile`, free plan). Set `GROQ_API_KEY` and `FRONTEND_ORIGINS` (a JSON
+   list holding the Vercel address). The container runs the API, the worker, Redis and
+   Postgres; migrations run on boot.
+2. Vercel: project with root directory `frontend` and `BACKEND_URL` set to the Render address.
+
+Limits: the backend sleeps after 15 idle minutes and takes about a minute to wake (a request
+to itself every 5 minutes keeps it awake); 60 new visitors per hour from one address and 600
+in all.
+
+**With accounts instead** (`OPEN_DEMO=false`): the sign-in page, family and admin areas are
+back, and the data must live outside the container. Create a Postgres (e.g. Neon), run
+`cd backend && uv run python -m app.scripts.setup_external_db` (creates the roles and
+database, writes the three `POSTGRES_*` values to `.env.space`) and set those on Render.
+There is no shell, so create the first accounts by running `app.scripts.create_user` from a
+machine that can reach the database. The worker looks for stale audio every 5 minutes, which
+keeps a serverless database awake: on Neon's free plan that uses up the monthly allowance.
 
 ## Topology
 

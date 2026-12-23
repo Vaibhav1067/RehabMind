@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { BrandMark } from "@/components/BrandMark";
+import { DemoNote, DemoTabs, type DemoView } from "@/components/DemoTabs";
 import { SignOutButton } from "@/components/SignOutButton";
 import { SkipLink } from "@/components/ui/SkipLink";
 
@@ -9,12 +10,15 @@ import { SkipLink } from "@/components/ui/SkipLink";
 export function AppShell({
   name,
   roleLabel,
+  demoView,
   wide = false,
   fit = false,
   children,
 }: {
   name: string;
   roleLabel?: string;
+  /** Open demo: which side is showing. Tabs to the other side replace signing out. */
+  demoView?: DemoView;
   /** true: the clinician and admin consoles; false: the patient's area. */
   wide?: boolean;
   /**
@@ -44,13 +48,14 @@ export function AppShell({
           className={`mx-auto flex ${width} items-center justify-between gap-3 px-4 py-2 sm:gap-4 sm:px-6`}
         >
           <p className="flex items-center gap-3">
-            <BrandMark />
-            {roleLabel && (
+            <BrandMark compact={Boolean(demoView)} />
+            {roleLabel && !demoView && (
               <span className="hidden border-l border-accent/30 pl-3 text-base text-ink-muted sm:inline">
                 {roleLabel}
               </span>
             )}
           </p>
+          {demoView && <DemoTabs view={demoView} />}
           <div className="flex items-center gap-3 sm:gap-5">
             {fit ? (
               <>
@@ -65,9 +70,10 @@ export function AppShell({
             ) : (
               <span className="hidden font-bold sm:inline">{name}</span>
             )}
-            <SignOutButton />
+            {!demoView && <SignOutButton />}
           </div>
         </div>
+        {demoView && <DemoNote view={demoView} width={width} />}
       </header>
       <main
         id="main"

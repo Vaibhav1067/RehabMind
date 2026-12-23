@@ -7,7 +7,14 @@ from redis.asyncio import Redis
 from sqlalchemy import select
 
 from app.audit import service as audit
-from app.auth.deps import CurrentUserDep, DbDep, SessionStoreDep, SettingsDep
+from app.auth.deps import (
+    ActiveSessionDep,
+    CurrentUserDep,
+    DbDep,
+    SessionStoreDep,
+    SettingsDep,
+    as_role,
+)
 from app.auth.rate_limit import LoginRateLimiter
 from app.core.config import Settings
 from app.core.passwords import hash_password, needs_rehash, verify_password
@@ -27,6 +34,8 @@ class MeOut(BaseModel):
     id: str
     role: Role
     display_name: str
+    # An open-demo visitor: may use both the patient and the clinician side.
+    demo: bool = False
 
 
 def client_ip(request: Request, settings: Settings) -> str:
@@ -35,7 +44,7 @@ def client_ip(request: Request, settings: Settings) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def _set_cookie(response: Response, settings: Settings, token: str) -> None:
+def set_session_cookie(response: Response, settings: Settings, token: str) -> None:
     response.set_cookie(
         settings.session_cookie_name,
         token,
@@ -89,7 +98,7 @@ async def login(
     if old := request.cookies.get(settings.session_cookie_name):
         await store.revoke(old)
     token = await store.create(user.id, user.role.value)
-    _set_cookie(response, settings, token)
+    set_session_cookie(response, settings, token)
 
     if needs_rehash(user.password_hash):
         user.password_hash = hash_password(body.password)
@@ -126,5 +135,18 @@ async def logout_all(
 
 
 @router.get("/me", response_model=MeOut)
-async def me(user: CurrentUserDep) -> MeOut:
-    return MeOut(id=str(user.id), role=user.role, display_name=user.display_name)
+async def me(
+    user: CurrentUserDep,
+    session: ActiveSessionDep,
+    db: DbDep,
+    store: SessionStoreDep,
+    view: Role | None = None,
+) -> MeOut:
+    """Who is signed in. `view` asks for the session's identity in that role, if it has one."""
+    who = (await as_role(view, user, session, db, store) if view else None) or user
+    return MeOut(
+        id=str(who.id),
+        role=who.role,
+        display_name=who.display_name,
+        demo=bool(session.data.others),
+    )

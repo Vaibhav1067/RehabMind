@@ -29,10 +29,13 @@ export function BrandLogo({ className }: { className?: string }) {
 export function BrandMark({
   inverted = false,
   large = false,
+  compact = false,
   className,
 }: {
   inverted?: boolean;
   large?: boolean;
+  /** On phones, show only the logo (the name stays for screen readers). */
+  compact?: boolean;
   className?: string;
 }) {
   return (
@@ -42,6 +45,7 @@ export function BrandMark({
         className={cn(
           "leading-none font-bold tracking-tight",
           large ? "text-2xl" : "text-xl",
+          compact && "max-sm:sr-only",
         )}
       >
         <span className={inverted ? "text-white" : "text-ink"}>Rehab</span>

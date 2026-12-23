@@ -8,8 +8,10 @@ from typing import Any
 from arq import cron, run_worker
 
 import app.models  # noqa: F401  (registers every table for FK resolution)
+from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.core.logging import configure_logging
+from app.demo import service as demo
 from app.speech import service as speech
 from app.speech.provider import get_speech_provider
 from app.storage.audio import get_audio_store
@@ -35,9 +37,20 @@ async def sweep_stale_audio(ctx: dict[str, Any]) -> int:
         return await speech.sweep_stale(db, get_audio_store())
 
 
+async def sweep_demo_visitors(ctx: dict[str, Any]) -> int:
+    settings = get_settings()
+    if not settings.open_demo:
+        return 0
+    async with SessionLocal() as db:
+        return await demo.sweep(db, settings.session_absolute_timeout_seconds)
+
+
 class WorkerSettings:
     functions = [process_speech]
-    cron_jobs = [cron(sweep_stale_audio, minute=set(range(0, 60, 5)))]
+    cron_jobs = [
+        cron(sweep_stale_audio, minute=set(range(0, 60, 5))),
+        cron(sweep_demo_visitors, minute=17),
+    ]
     on_startup = startup
     redis_settings = redis_settings()
     max_jobs = 2

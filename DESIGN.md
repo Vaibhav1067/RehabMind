@@ -6,6 +6,7 @@ RehabMind's visual world is a **patient ID wristband**: the calm, printed object
 
 - **Band** (`AppShell`): the header on every signed-in page. A flat `accent-soft` strip with one hairline: the wristband reduced to its colour. No gradient, shadow, holes or studs.
 - **Strap** (`.strap`, `.strap-stud` in `globals.css`): flat mint, sign-in page only, running behind the card. Always `aria-hidden` and hidden when space is short.
+- **Sides** (`DemoTabs`): open demo only. Patient | Clinician as one joined pair in the band, the current side filled with the accent, and a one-line note under the band saying who you are and that the data is made up. They replace signing out.
 - **Page, not panel**: content sits directly on the canvas, separated by whitespace and 1px rules (`border-t`, `divide-y`). This is the default.
 - **Label**: a white card, `rounded-card border border-line bg-surface`. Only for what is genuinely one object: the sign-in card, a form group, a tap tile, a white picture ground. Never nest labels, and never box a single figure or row.
 - **Figures** (`Facts`): plain type, label above value, at most four at once. Anything further goes under a `details` fold such as "More figures".

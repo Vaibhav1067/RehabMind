@@ -39,10 +39,10 @@ export default async function CreditsPage() {
             <BrandMark />
           </p>
           <Link
-            href={me ? ROLE_HOME[me.role] : "/login"}
+            href={me ? ROLE_HOME[me.role] : "/"}
             className="inline-flex min-h-target items-center font-bold text-ink underline-offset-4 hover:underline"
           >
-            {me ? "Back to the app" : "Sign in"}
+            {me ? "Back to the app" : "Open the app"}
           </Link>
         </div>
       </header>

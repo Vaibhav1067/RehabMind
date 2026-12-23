@@ -56,6 +56,7 @@ keys or URLs: no clinician endpoint selects them.
 | Transcripts, responses, sessions | Kept with the patient record for clinician review |
 | Audit and AI logs | Append-only; kept for accountability |
 | Sessions (login) | 30 min idle / 12 h absolute in Redis |
+| Open-demo visitors (made-up data) | Deleted with everything they did about 13 h after arriving |
 | Access logs | Container stdout; no IDs or bodies |
 
 No data is sent to external services: speech recognition and AI personalization run locally.

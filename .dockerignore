@@ -6,5 +6,7 @@
 !backend/migrations
 !backend/app
 !deploy/render/start.sh
+!deploy/render/demo-db.sh
+!docker/postgres/initdb/01-roles-and-databases.sh
 **/__pycache__
 **/*.pyc

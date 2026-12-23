@@ -6,7 +6,12 @@ export default async function ClinicianLayout({
 }: LayoutProps<"/clinician">) {
   const me = await requireRole("clinician");
   return (
-    <AppShell name={me.display_name} roleLabel="Clinician" wide>
+    <AppShell
+      name={me.display_name}
+      roleLabel="Clinician"
+      demoView={me.demo ? "clinician" : undefined}
+      wide
+    >
       {children}
     </AppShell>
   );

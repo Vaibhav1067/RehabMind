@@ -11,7 +11,7 @@ import json
 import secrets
 import time
 import uuid
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 
 from redis.asyncio import Redis
 
@@ -28,6 +28,8 @@ class SessionData:
     role: str
     created_at: float
     last_seen: float
+    # Open demo only: the same visitor's other identities, role -> user id (app.demo).
+    others: dict[str, str] = field(default_factory=dict)
 
 
 def _key(token: str) -> str:
@@ -44,10 +46,12 @@ class SessionStore:
         self.idle = settings.session_idle_timeout_seconds
         self.absolute = settings.session_absolute_timeout_seconds
 
-    async def create(self, user_id: uuid.UUID, role: str) -> str:
+    async def create(
+        self, user_id: uuid.UUID, role: str, others: dict[str, str] | None = None
+    ) -> str:
         token = secrets.token_urlsafe(32)
         t = now()
-        data = SessionData(str(user_id), role, t, t)
+        data = SessionData(str(user_id), role, t, t, others or {})
         async with self.redis.pipeline(transaction=True) as p:
             p.set(_key(token), json.dumps(asdict(data)), ex=self.idle)
             p.sadd(_index(data.user_id), _key(token))

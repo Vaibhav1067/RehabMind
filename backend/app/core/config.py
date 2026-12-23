@@ -72,6 +72,10 @@ class Settings(BaseSettings):
     # (docs/validation/simulated.md). The patient still sees the answer as correct.
     speech_counts_for_progression: bool = False
 
+    # Public demo: no sign-in. Every visitor gets a private, disposable patient and clinician
+    # with made-up practice history (app.demo). Never for a site that holds real patients.
+    open_demo: bool = False
+
     frontend_origins: list[str] = ["http://localhost:3000"]
     # Only trust X-Forwarded-For when a known proxy (the Next.js rewrite) fronts the API.
     trust_proxy_headers: bool = True

@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 // E2E runs against local dev infrastructure (docker compose) with seeded dev accounts.
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: "demo.spec.ts", // needs the open demo: playwright.demo.config.ts
   globalSetup: "./e2e/global-setup.ts",
   timeout: 60_000,
   expect: { timeout: 15_000 },
@@ -35,10 +36,11 @@ export default defineConfig({
       timeout: 120_000,
       // The suite signs in more than the production per-IP limit (30 per 15 minutes)
       // allows from one machine; lockout itself is covered by backend tests.
-      env: { ...process.env, LOGIN_MAX_ATTEMPTS_PER_IP: "1000" } as Record<
-        string,
-        string
-      >,
+      env: {
+        ...process.env,
+        LOGIN_MAX_ATTEMPTS_PER_IP: "1000",
+        OPEN_DEMO: "false",
+      } as Record<string, string>,
     },
     {
       command: "uv run python -m app.workers.main",

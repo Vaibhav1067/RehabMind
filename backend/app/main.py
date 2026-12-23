@@ -24,6 +24,7 @@ from app.clinicians.patient_router import router as clinician_patient_router
 from app.clinicians.router import router as clinicians_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging, request_id_var
+from app.demo.router import router as demo_router
 from app.exercises.router import router as stimuli_router
 from app.goals.router import patient_router as goals_patient_router
 from app.goals.router import router as goals_router
@@ -70,6 +71,7 @@ app = FastAPI(
 api = APIRouter(prefix="/api/v1")
 for r in (
     auth_router,
+    demo_router,
     clinical_router,
     clinical_options_router,
     ai_router,

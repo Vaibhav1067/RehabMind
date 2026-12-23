@@ -7,8 +7,12 @@ export const MeSchema = z.object({
   id: z.string(),
   role: RoleSchema,
   display_name: z.string(),
+  // An open-demo visitor: may use both the patient and the clinician side.
+  demo: z.boolean().default(false),
 });
 export type Me = z.infer<typeof MeSchema>;
+
+export const DemoStatusSchema = z.object({ open: z.boolean() });
 
 export const PatientSchema = z.object({
   id: z.string(),

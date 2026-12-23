@@ -13,7 +13,7 @@ CREATE ROLE rehabmind_migrator LOGIN PASSWORD :'migrator_pw';
 CREATE ROLE rehabmind_app LOGIN PASSWORD :'app_pw';
 SQL
 
-for db in rehabmind rehabmind_test; do
+for db in ${DATABASES:-rehabmind rehabmind_test rehabmind_test_b rehabmind_test_c}; do
   psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<SQL
 CREATE DATABASE $db OWNER rehabmind_migrator;
 REVOKE ALL ON DATABASE $db FROM PUBLIC;

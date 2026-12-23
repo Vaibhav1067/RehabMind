@@ -1,8 +1,9 @@
 #!/bin/sh
 # Entry point of the single-container backend (see Dockerfile).
-# Secrets to set on the host: POSTGRES_HOST, POSTGRES_APP_PASSWORD,
-# POSTGRES_MIGRATOR_PASSWORD, GROQ_API_KEY.
+# Secret to set on the host: GROQ_API_KEY.
 # Variable to set: FRONTEND_ORIGINS, e.g. ["https://rehabmind.vercel.app"].
+# For accounts with sign-in instead of the open demo, set OPEN_DEMO=false and, for an
+# external Postgres, POSTGRES_HOST, POSTGRES_APP_PASSWORD and POSTGRES_MIGRATOR_PASSWORD.
 set -eu
 
 token() { python -c "import secrets; print(secrets.token_urlsafe(32))"; }
@@ -11,7 +12,19 @@ token() { python -c "import secrets; print(secrets.token_urlsafe(32))"; }
 # rate limits, the job queue), so its password is made fresh on every boot. The same goes
 # for the audio key: recordings wait on local disk for seconds and die with the container.
 export APP_ENV=production
-export POSTGRES_PORT="${POSTGRES_PORT:-5432}" POSTGRES_SSL=true
+export OPEN_DEMO="${OPEN_DEMO:-true}"
+if [ "$OPEN_DEMO" = "true" ]; then
+  # Every visitor's data is made up and theirs alone, so it lives in a database inside this
+  # container and goes when it does. Any external database settings are ignored: the demo
+  # then depends on no other service's quota, and never touches a database with accounts.
+  export POSTGRES_HOST=127.0.0.1 POSTGRES_PORT=5432 POSTGRES_SSL=false POSTGRES_DB=rehabmind
+  export POSTGRES_APP_PASSWORD="$(token)" POSTGRES_MIGRATOR_PASSWORD="$(token)"
+  # Nothing private to protect by signing visitors out early.
+  export SESSION_IDLE_TIMEOUT_SECONDS=43200
+  sh demo-db.sh start
+else
+  export POSTGRES_PORT="${POSTGRES_PORT:-5432}" POSTGRES_SSL=true
+fi
 export REDIS_URL=redis://127.0.0.1:6379/0 REDIS_PASSWORD="$(token)"
 export AUDIO_STORE=file AUDIO_FILE_DIR=/home/app/audio
 export AUDIO_ENCRYPTION_KEY="$(python -c 'import base64, secrets; print(base64.b64encode(secrets.token_bytes(32)).decode())')"

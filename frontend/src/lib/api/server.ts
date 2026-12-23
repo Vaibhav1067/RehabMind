@@ -4,7 +4,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { z } from "zod";
 
-import { MeSchema, ROLE_HOME, type Me, type Role } from "./schemas";
+import {
+  DemoStatusSchema,
+  MeSchema,
+  ROLE_HOME,
+  type Me,
+  type Role,
+} from "./schemas";
 
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8000";
 
@@ -24,8 +30,14 @@ export async function backendGet<T extends z.ZodType>(
   return schema.parse(await res.json());
 }
 
-export function getCurrentUser(): Promise<Me | null> {
-  return backendGet("/auth/me", MeSchema);
+/** `view` asks for the session's identity in that role: a demo visitor has two. */
+export function getCurrentUser(view?: Role): Promise<Me | null> {
+  return backendGet(`/auth/me${view ? `?view=${view}` : ""}`, MeSchema);
+}
+
+/** An open demo has no sign-in: visitors go straight into the app. */
+export async function isDemoOpen(): Promise<boolean> {
+  return (await backendGet("/demo", DemoStatusSchema))?.open ?? false;
 }
 
 /**
@@ -33,8 +45,8 @@ export function getCurrentUser(): Promise<Me | null> {
  * the backend enforces authorization on every request.
  */
 export async function requireRole(role: Role): Promise<Me> {
-  const me = await getCurrentUser();
-  if (!me) redirect("/login");
+  const me = await getCurrentUser(role);
+  if (!me) redirect((await isDemoOpen()) ? `/start?to=${role}` : "/login");
   if (me.role !== role) redirect(ROLE_HOME[me.role]);
   return me;
 }
